@@ -137,7 +137,7 @@ public class MainActivity extends Activity {
                     js("window.onG6NativeError && window.onG6NativeError(" + JSONObject.quote(message) + ")");
                 }
             });
-        } catch (GoogleIdTokenParsingException e) {
+        } catch (RuntimeException e) {
             js("window.onG6NativeError && window.onG6NativeError('Не удалось разобрать Google ID token')");
         }
     }
