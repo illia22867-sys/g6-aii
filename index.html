@@ -65,7 +65,39 @@ function add(t,c){document.getElementById('welcome')?.remove();const d=document.
 function addImage(t,url,c){const d=add(t,c),im=document.createElement('img');im.src=url;im.alt='Созданное изображение';d.appendChild(im);return d}
 async function generateImage(prompt,pending){pending.textContent='Создаю изображение…';const key=window.G6_CONFIG?.apiKey;if(!key)throw Error('API ключ не подключён');const cr=await fetch('https://openrouter.ai/api/v1/images/models');if(!cr.ok)throw Error('Не удалось загрузить модели изображений');const cat=await cr.json(),model=(cat.data||[]).find(x=>String(x.id).endsWith(':free'));if(!model)throw Error('Сейчас нет доступной бесплатной модели изображений');const r=await fetch('https://openrouter.ai/api/v1/images',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:model.id,prompt,response_format:'url'})});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Ошибка генерации '+r.status);const it=d.data?.[0],url=it?.url||(it?.b64_json?'data:image/png;base64,'+it.b64_json:null);if(!url)throw Error('Изображение не получено');pending.remove();addImage('Готово',url,'ai');history.push({role:'assistant',content:'Изображение по запросу: '+prompt,image:url});saveChat()}
 async function send(){const q=box.value.trim();if(!q)return;const key=window.G6_CONFIG?.apiKey;if(!key){document.getElementById('status').textContent='API ключ не подключён';return}box.value='';add(q,'user');const next=[...history,{role:'user',content:q}],pending=add('Думаю…','ai');try{if(/(сделай|создай|сгенерируй|нарисуй|генерируй).{0,45}(фото|фотограф|картин|изображен)|^(фото|картинка|изображение)\b/i.test(q)){await generateImage(q,pending);history=next.concat(history.slice(next.length));return}const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',messages:[{role:'system',content:'Ты G6 AI — полезный ИИ-помощник. Отвечай на языке пользователя.'},...next]})});const d=await r.json();if(!r.ok)throw Error(d.error?.message||d.message||'Ошибка API '+r.status);const raw=d.choices?.[0]?.message?.content,answer=Array.isArray(raw)?raw.map(x=>x.text||'').join(''):raw||'Модель не вернула ответ';pending.textContent=answer;history=next.concat([{role:'assistant',content:answer}]);saveChat()}catch(e){pending.textContent='Ошибка: '+e.message;history=next;saveChat()}}
-function googleLogin(){document.getElementById('authLine').textContent='Google вход пока не подключён — требуется Firebase конфигурация'}
+let g6SignedIn=false;
+function googleLogin(){
+ if(window.G6Native&&window.G6Native.signInGoogle){window.G6Native.signInGoogle();return}
+ document.getElementById('authLine').textContent='Google-вход доступен в установленном приложении G6 AI';
+}
+window.onG6AuthChanged=function(user){
+ g6SignedIn=!!user;
+ const line=document.getElementById('authLine');
+ if(user){
+  line.textContent='Вошли как '+(user.name||user.email||'Google')+' · история синхронизируется';
+  if(window.G6Native&&window.G6Native.loadCloudChats)window.G6Native.loadCloudChats();
+ }else line.textContent='Войди через Google для синхронизации истории';
+};
+window.onG6NativeError=function(message){document.getElementById('status').textContent=message||'Ошибка Firebase'};
+window.onG6CloudHistory=function(remote){
+ let changed=false;
+ (remote||[]).forEach(item=>{
+  let messages=item.messages;
+  if(typeof messages==='string'){try{messages=JSON.parse(messages)}catch(e){messages=[]}}
+  if(!Array.isArray(messages))messages=[];
+  const local=chats.find(x=>x.id===item.id);
+  if(!local){chats.push({id:item.id,title:item.title||'Новый чат',messages});changed=true}
+  else if(messages.length>local.messages.length){local.messages=messages;local.title=item.title||local.title;changed=true}
+ });
+ if(changed){localStorage.setItem(STORE,JSON.stringify(chats));renderHistory();if(currentId){const current=chats.find(x=>x.id===currentId);if(current)loadChat(currentId)}}
+};
+const originalPersist=persist;
+persist=function(){
+ originalPersist();
+ if(g6SignedIn&&window.G6Native&&window.G6Native.saveCloudChats){
+  window.G6Native.saveCloudChats(JSON.stringify(chats));
+ }
+};
 renderHistory();
 </script>
 </body>
