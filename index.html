@@ -96,7 +96,13 @@ function renderAssistant(el,text){
 function add(t,c){document.getElementById('welcome')?.remove();const d=document.createElement('div');d.className='msg '+c;if(c==='ai')renderAssistant(d,t);else d.textContent=t;chat.appendChild(d);bindLongCopy(d,()=>t);chat.scrollTop=chat.scrollHeight;return d}
 function addImage(t,url,c){const d=add(t,c),im=document.createElement('img');im.src=url;im.alt='Созданное изображение';d.appendChild(im);return d}
 function isImageRequest(q){
- return /(?:созда(?:й|йте|вай|ть)|сгенериру(?:й|йте|йся|йте)|нарису(?:й|йте|й)|изобрази|сделай|generate|create|draw|make).{0,100}(?:фото|фотограф\w*|картин\w*|изображен\w*|рисунок|аватар|обложк\w*|picture|image|photo|illustration)|(?:фото|фотограф\w*|картин\w*|изображен\w*|рисунок|аватар|обложк\w*|picture|image|photo|illustration).{0,100}(?:созда|сгенер|нарис|сделай|generate|create|draw)|^(?:нарисуй|создай изображение|сгенерируй изображение|generate an image|draw)\b/i.test(q);
+ const text=String(q||'').toLowerCase();
+ // Be tolerant of common typos such as сделац and of prompts with a few extra words.
+ const action=/(созда\\w*|сгенер\\w*|нарис\\w*|изобраз\\w*|сдела[йц]\\w*|хочу|можешь|покажи|generate|create|draw|make)/i;
+ const visual=/(фото\\w*|фотограф\\w*|картин\\w*|изображен\\w*|рисунок|аватар|обложк\\w*|picture|image|photo|illustration)/i;
+ const subject=/(кот\\w*|кошк\\w*|собак\\w*|человек\\w*|машин\\w*|пейзаж\\w*|дом\\w*|цвет\\w*|персонаж\\w*|cat|dog|person|car|landscape)/i;
+ return (action.test(text)&&(visual.test(text)||subject.test(text))) ||
+        (/^(фото|фотограф|картин|изображение|рисунок|picture|image|photo)\\b/i.test(text));
 }
 function generationCard(){
  const d=document.createElement('div');d.className='msg ai generation';
