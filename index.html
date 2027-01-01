@@ -83,10 +83,10 @@ function renderAssistant(el,text){
  const parts=String(text).split(/```/);
  for(let i=0;i<parts.length;i++){
   if(i%2===1){
-   let raw=parts[i],first=raw.indexOf('\\n'),lang=first>=0?raw.slice(0,first).trim():'',code=first>=0?raw.slice(first+1):raw;
+   let raw=parts[i],first=raw.indexOf('\n'),lang=first>=0?raw.slice(0,first).trim():'',code=first>=0?raw.slice(first+1):raw;
    const wrap=document.createElement('div');wrap.className='codeWrap';
    if(lang){const label=document.createElement('div');label.className='codeLang';label.textContent=lang;wrap.appendChild(label)}
-   const pre=document.createElement('pre'),node=document.createElement('code');node.textContent=code.replace(/\\n$/,'');pre.appendChild(node);wrap.appendChild(pre);
+   const pre=document.createElement('pre'),node=document.createElement('code');node.textContent=code.replace(/\n$/,'');pre.appendChild(node);wrap.appendChild(pre);
    const copy=document.createElement('button');copy.className='codeCopy';copy.textContent='Копировать код';copy.addEventListener('click',e=>{e.stopPropagation();copyTextFull(node.textContent,copy)});wrap.appendChild(copy);el.appendChild(wrap);
   }else if(parts[i]){
    const p=document.createElement('div');p.className='msgText';p.textContent=parts[i];el.appendChild(p);
