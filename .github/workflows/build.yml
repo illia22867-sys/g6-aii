@@ -103,6 +103,16 @@ jobs:
                   versionName '1.0'
               }
           }
+
+          dependencies {
+              implementation platform('com.google.firebase:firebase-bom:33.7.0')
+              implementation 'com.google.firebase:firebase-auth'
+              implementation 'com.google.firebase:firebase-firestore'
+              implementation 'androidx.credentials:credentials:1.5.0'
+              implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+              implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+              implementation 'androidx.annotation:annotation:1.9.1'
+          }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
@@ -130,33 +140,8 @@ jobs:
           </manifest>
           EOF
 
-          cat > app/src/main/java/com/g6studio/g6ai/MainActivity.java <<'EOF'
-          package com.g6studio.g6ai;
+          test -f app/src/main/java/com/g6studio/g6ai/MainActivity.java || { echo "Firebase MainActivity.java not found"; exit 1; }
 
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.WebView;
-          import android.webkit.WebSettings;
-          import android.webkit.WebViewClient;
-
-          public class MainActivity extends Activity {
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-
-                  WebView webView = new WebView(this);
-                  WebSettings settings = webView.getSettings();
-
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setDatabaseEnabled(true);
-
-                  webView.setWebViewClient(new WebViewClient());
-                  setContentView(webView);
-                  webView.loadUrl("file:///android_asset/index.html");
-              }
-          }
-          EOF
 
       - name: Generate app icons
         run: |
