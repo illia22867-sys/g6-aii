@@ -12,7 +12,12 @@
           "package_name": "com.g6studio.g6ai"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1001274995315-50t3dqn831gt2pkur17cl2f81d61cl2b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCMPe5P6hpKFU-fntkoQgcKmv2Sx2DqHWg"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1001274995315-50t3dqn831gt2pkur17cl2f81d61cl2b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
