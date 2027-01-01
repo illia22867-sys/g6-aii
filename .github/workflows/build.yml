@@ -36,6 +36,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Generate Android project
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         shell: bash
         run: |
           set -e
@@ -47,6 +49,12 @@ jobs:
           mkdir -p app/src/main/java/com/g6studio/g6ai
 
           cp index.html app/src/main/assets/index.html
+          python3 - <<'PY'
+          import json, os
+          key = os.environ.get('OPENROUTER_API_KEY', '')
+          with open('app/src/main/assets/config.js', 'w', encoding='utf-8') as f:
+              f.write('window.G6_CONFIG = ' + json.dumps({'apiKey': key}) + ';')
+          PY
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
