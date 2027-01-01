@@ -44,6 +44,9 @@ jobs:
 
           test -f index.html || { echo "index.html not found"; exit 1; }
           test -f icon.png || { echo "icon.png not found"; exit 1; }
+          test -f google-services.json || { echo "google-services.json not found"; exit 1; }
+
+          cp google-services.json app/google-services.json
 
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/g6studio/g6ai
@@ -78,12 +81,14 @@ jobs:
           cat > build.gradle <<'EOF'
           plugins {
               id 'com.android.application' version '8.7.3' apply false
+              id 'com.google.gms.google-services' version '4.4.2' apply false
           }
           EOF
 
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
+              id 'com.google.gms.google-services'
           }
 
           android {
