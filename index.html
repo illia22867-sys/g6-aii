@@ -35,14 +35,26 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #dce2e8;backgr
 <header><div class="brand"><div class="logo">G6</div>G6 AI</div><button class="icon" onclick="newChat()" title="Новый чат">＋</button></header>
 <div class="status" id="status">История чатов сохраняется на этом устройстве</div>
 <main class="chat" id="chat"><div class="welcome" id="welcome"><h1>Привет! Я G6 AI</h1><p>Твой ИИ-помощник. Задавай вопросы, проси помочь с кодом или объяснить сложное.</p></div></main>
-<div class="composer"><textarea id="prompt" rows="1" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea><button class="send" onclick="send()">↑</button></div>
+
+<div id="mediaTools" style="display:flex;gap:7px;flex-wrap:wrap;padding:4px 0 8px">
+<button class="icon" style="width:auto;padding:0 12px;font-size:13px" onclick="openMedia('image')">Создать фото</button>
+<button class="icon" style="width:auto;padding:0 12px;font-size:13px" onclick="openMedia('video')">Создать видео</button>
+<button class="icon" style="width:auto;padding:0 12px;font-size:13px" onclick="openMedia('audio')">Озвучить текст</button>
+</div>
+<div id="mediaPanel" style="display:none;padding:12px;background:#ffffffc9;border:1px solid #fff;border-radius:18px;margin-bottom:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b id="mediaTitle">Создание</b><button onclick="closeMedia()" style="background:#e9edf1;border-radius:10px;padding:7px 10px">Закрыть</button></div>
+<textarea id="mediaPrompt" rows="3" placeholder="Опиши что нужно создать" style="width:100%;margin:10px 0;padding:12px;border-radius:12px;background:#fff;border:1px solid #dce2e8"></textarea>
+<button class="save" style="margin:0" onclick="generateMedia()">Создать</button>
+<div id="mediaResult" style="margin-top:10px;overflow-wrap:anywhere"></div>
+</div>
+\n<div class="composer"><textarea id="prompt" rows="1" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea><button class="send" onclick="send()">↑</button></div>
 <div class="hint">G6 AI может ошибаться. Бесплатные модели имеют лимиты.</div>
 <div id="historyBar" style="display:flex;gap:7px;overflow:auto;padding:7px 1px 2px"></div>
 </div>
 
 <script>
 const chat=document.getElementById('chat'), box=document.getElementById('prompt');
-const STORE='g6_chats_v1';
+const STORE='g6_chats_v1';\nlet mediaMode='image';
 let chats=JSON.parse(localStorage.getItem(STORE)||'[]'), currentId=null, history=[];
 function persist(){localStorage.setItem(STORE,JSON.stringify(chats));renderHistory()}
 function renderHistory(){
@@ -67,7 +79,7 @@ function saveChat(){
 function add(t,c){document.getElementById('welcome')?.remove();const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 async function send(){
  const q=box.value.trim();if(!q)return;
- const key=localStorage.getItem('g6key');
+ const key=window.G6_CONFIG?.apiKey || localStorage.getItem('g6key');
  if(!key){document.getElementById('status').textContent='Для подключения модели нужен ключ OpenRouter';return}
  box.value='';add(q,'user');const next=[...history,{role:'user',content:q}];
  const pending=add('Думаю…','ai');
