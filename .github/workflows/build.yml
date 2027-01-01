@@ -52,7 +52,6 @@ jobs:
       - name: Generate Android project
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          G6_WORKER_URL: ${{ env.G6_WORKER_URL }}
         shell: bash
         run: |
           set -e
