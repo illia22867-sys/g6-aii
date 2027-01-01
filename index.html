@@ -28,59 +28,44 @@ textarea{flex:1;resize:none;border:0;outline:0;background:transparent;font:inher
 input{width:100%;padding:14px;border-radius:14px;border:1px solid #dce2e8;background:#fff;font:inherit;outline:none}
 .save{width:100%;margin-top:12px;padding:14px;border-radius:14px;background:#172433;color:white;font-weight:650}
 .close{float:right;background:#e9edf1;border-radius:12px;width:34px;height:34px}
+
+.menu{font-size:22px}.header-actions{display:flex;gap:8px}.drawerShade{position:fixed;inset:0;background:#17202b66;z-index:20;display:none}.drawer{position:absolute;inset:0 auto 0 0;width:min(86vw,330px);background:#f8fafbf0;backdrop-filter:blur(28px);padding:18px;box-shadow:12px 0 40px #0002;display:flex;flex-direction:column;gap:12px}.drawerTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}.drawer button,.historyItem button{padding:12px;border-radius:14px;background:#ffffffc9;color:#263342;text-align:left}.historyList{overflow:auto;display:flex;flex-direction:column;gap:7px}.historyItem{display:flex;gap:6px}.historyItem button:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settingsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}.swatch{height:42px;border-radius:13px;border:2px solid #ffffffaa}.msg img{display:block;max-width:100%;border-radius:15px;margin-top:8px}.authLine{font-size:12px;color:#788391;margin:5px 2px 8px}
 </style>
 </head>
 <body>
 <div class="app">
-<header><div class="brand"><div class="logo">G6</div>G6 AI</div><button class="icon" onclick="newChat()" title="Новый чат">＋</button></header>
-<div class="status" id="status">История чатов сохраняется на этом устройстве</div>
+<header><button class="icon menu" onclick="toggleDrawer(true)">☰</button><div class="brand"><div class="logo">G6</div>G6 AI</div><div class="header-actions"><button class="icon" onclick="openSettings()">⚙</button><button class="icon" onclick="newChat()">＋</button></div></header>
+<div class="status" id="status">История сохраняется на устройстве</div><div class="authLine" id="authLine">Войди через Google для синхронизации истории</div>
 <main class="chat" id="chat"><div class="welcome" id="welcome"><h1>Привет! Я G6 AI</h1><p>Твой ИИ-помощник. Задавай вопросы, проси помочь с кодом или объяснить сложное.</p></div></main>
 
 <div class="composer"><textarea id="prompt" rows="1" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea><button class="send" onclick="send()">↑</button></div>
 <div class="hint">G6 AI может ошибаться. Бесплатные модели имеют лимиты.</div>
-<div id="historyBar" style="display:flex;gap:7px;overflow:auto;padding:7px 1px 2px"></div>
+<div class="drawerShade" id="drawerShade" onclick="if(event.target===this)toggleDrawer(false)"><aside class="drawer"><div class="drawerTop">G6 AI <button class="close" onclick="toggleDrawer(false)">×</button></div><button onclick="newChat();toggleDrawer(false)">＋ Новый чат</button><button onclick="googleLogin()">Войти через Google</button><h3>История чатов</h3><div class="historyList" id="historyList"></div><button onclick="openSettings();toggleDrawer(false)">⚙ Настройки</button></aside></div><div class="overlay" id="settingsOverlay" onclick="if(event.target===this)closeSettings()"><div class="panel"><button class="close" onclick="closeSettings()">×</button><h2>Настройки</h2><p>Цвет фона</p><div class="settingsGrid" id="swatches"></div><p>Свой цвет</p><input id="customColor" type="color" value="#f4f6f8" onchange="setTheme(this.value)" style="height:48px;padding:5px"><button class="save" onclick="resetTheme()">Сбросить оформление</button><p>Для входа Google и облачной истории требуется настройка Firebase</p></div></div>
 </div>
 
 <script src="config.js"></script>
 <script>
-const chat=document.getElementById('chat'), box=document.getElementById('prompt');
-const STORE='g6_chats_v1';
-let chats=JSON.parse(localStorage.getItem(STORE)||'[]'), currentId=null, history=[];
+const chat=document.getElementById('chat'),box=document.getElementById('prompt'),STORE='g6_chats_v1',THEME='g6_theme';
+let chats=JSON.parse(localStorage.getItem(STORE)||'[]'),currentId=null,history=[];
+const colors=['#f4f6f8','#eaf2ff','#f5eee7','#eaf5ed','#f4eafa','#202832','#111827','#f8eeee'];
+function setTheme(c){document.body.style.background=c;document.documentElement.style.setProperty('--page',c);document.documentElement.style.setProperty('--ink',isDark(c)?'#f5f7fa':'#17202b');document.documentElement.style.setProperty('--muted',isDark(c)?'#b8c1cc':'#788391');localStorage.setItem(THEME,c);document.getElementById('customColor').value=c}
+function isDark(c){return parseInt(c.slice(1,3),16)*.299+parseInt(c.slice(3,5),16)*.587+parseInt(c.slice(5,7),16)*.114<145}
+function resetTheme(){setTheme('#f4f6f8')}
+function openSettings(){document.getElementById('settingsOverlay').style.display='flex'}
+function closeSettings(){document.getElementById('settingsOverlay').style.display='none'}
+function toggleDrawer(v){document.getElementById('drawerShade').style.display=v?'block':'none'}
+document.getElementById('swatches').innerHTML=colors.map(c=>'<button class="swatch" style="background:'+c+'" onclick="setTheme(\''+c+'\')"></button>').join('');
+setTheme(localStorage.getItem(THEME)||'#f4f6f8');
 function persist(){localStorage.setItem(STORE,JSON.stringify(chats));renderHistory()}
-function renderHistory(){
- const bar=document.getElementById('historyBar');bar.innerHTML='';
- chats.slice().reverse().forEach(c=>{
-  const b=document.createElement('button');b.textContent=c.title||'Новый чат';
-  b.style='white-space:nowrap;padding:8px 12px;border-radius:12px;background:#ffffffc9;color:#263342;border:1px solid #fff;font-size:12px';
-  b.onclick=()=>loadChat(c.id);bar.appendChild(b);
- });
-}
-function newChat(){currentId=null;history=[];chat.innerHTML='<div class="welcome" id="welcome"><h1>Привет! Я G6 AI</h1><p>Твой ИИ-помощник. Задавай вопросы, проси помочь с кодом или объяснить сложное.</p></div>'}
-function loadChat(id){
- const c=chats.find(x=>x.id===id);if(!c)return;currentId=id;history=c.messages.slice();chat.innerHTML='';
- history.forEach(m=>add(m.content,m.role==='user'?'user':'ai'));
-}
-function saveChat(){
- if(!history.length)return;
- if(!currentId){currentId=String(Date.now());chats.push({id:currentId,title:history.find(x=>x.role==='user')?.content.slice(0,32)||'Новый чат',messages:history.slice()})}
- else{const c=chats.find(x=>x.id===currentId);if(c)c.messages=history.slice()}
- persist();
-}
+function renderHistory(){const list=document.getElementById('historyList');list.innerHTML='';chats.slice().reverse().forEach(c=>{const row=document.createElement('div');row.className='historyItem';const b=document.createElement('button');b.textContent=c.title||'Новый чат';b.onclick=()=>{loadChat(c.id);toggleDrawer(false)};const d=document.createElement('button');d.textContent='×';d.onclick=()=>{chats=chats.filter(x=>x.id!==c.id);if(currentId===c.id)newChat();persist()};row.append(b,d);list.appendChild(row)})}
+function newChat(){currentId=null;history=[];chat.innerHTML='<div class="welcome" id="welcome"><h1>Привет! Я G6 AI</h1><p>Твой ИИ-помощник. Задавай вопросы или попроси создать изображение.</p></div>';box.focus()}
+function loadChat(id){const c=chats.find(x=>x.id===id);if(!c)return;currentId=id;history=c.messages.slice();chat.innerHTML='';history.forEach(m=>m.image?addImage(m.content,m.image,m.role==='user'?'user':'ai'):add(m.content,m.role==='user'?'user':'ai'))}
+function saveChat(){if(!history.length)return;if(!currentId){currentId=String(Date.now());chats.push({id:currentId,title:String(history.find(x=>x.role==='user')?.content||'Новый чат').slice(0,32),messages:history.slice()})}else{const c=chats.find(x=>x.id===currentId);if(c)c.messages=history.slice()}persist()}
 function add(t,c){document.getElementById('welcome')?.remove();const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
-async function send(){
- const q=box.value.trim();if(!q)return;
- const key=window.G6_CONFIG?.apiKey || localStorage.getItem('g6key');
- if(!key){document.getElementById('status').textContent='Ключ API не подключён в сборке';return}
- box.value='';add(q,'user');const next=[...history,{role:'user',content:q}];
- const pending=add('Думаю…','ai');
- try{
-  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',messages:[{role:'system',content:'Ты G6 AI — полезный ИИ-помощник. Отвечай на языке пользователя.'},...next]})});
-  const data=await r.json();if(!r.ok)throw new Error(data.error?.message||data.message||'Ошибка API '+r.status);
-  const raw=data.choices?.[0]?.message?.content;
-  const answer=Array.isArray(raw)?raw.map(x=>x.text||'').join(''):raw||'Модель не вернула ответ';
-  pending.textContent=answer;history=next.concat([{role:'assistant',content:answer}]);saveChat();
- }catch(e){pending.textContent='Ошибка: '+e.message}
-}
+function addImage(t,url,c){const d=add(t,c),im=document.createElement('img');im.src=url;im.alt='Созданное изображение';d.appendChild(im);return d}
+async function generateImage(prompt,pending){pending.textContent='Создаю изображение…';const key=window.G6_CONFIG?.apiKey;if(!key)throw Error('API ключ не подключён');const cr=await fetch('https://openrouter.ai/api/v1/images/models');if(!cr.ok)throw Error('Не удалось загрузить модели изображений');const cat=await cr.json(),model=(cat.data||[]).find(x=>String(x.id).endsWith(':free'));if(!model)throw Error('Сейчас нет доступной бесплатной модели изображений');const r=await fetch('https://openrouter.ai/api/v1/images',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:model.id,prompt,response_format:'url'})});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Ошибка генерации '+r.status);const it=d.data?.[0],url=it?.url||(it?.b64_json?'data:image/png;base64,'+it.b64_json:null);if(!url)throw Error('Изображение не получено');pending.remove();addImage('Готово',url,'ai');history.push({role:'assistant',content:'Изображение по запросу: '+prompt,image:url});saveChat()}
+async function send(){const q=box.value.trim();if(!q)return;const key=window.G6_CONFIG?.apiKey;if(!key){document.getElementById('status').textContent='API ключ не подключён';return}box.value='';add(q,'user');const next=[...history,{role:'user',content:q}],pending=add('Думаю…','ai');try{if(/(сделай|создай|сгенерируй|нарисуй|генерируй).{0,45}(фото|фотограф|картин|изображен)|^(фото|картинка|изображение)\b/i.test(q)){await generateImage(q,pending);history=next.concat(history.slice(next.length));return}const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',messages:[{role:'system',content:'Ты G6 AI — полезный ИИ-помощник. Отвечай на языке пользователя.'},...next]})});const d=await r.json();if(!r.ok)throw Error(d.error?.message||d.message||'Ошибка API '+r.status);const raw=d.choices?.[0]?.message?.content,answer=Array.isArray(raw)?raw.map(x=>x.text||'').join(''):raw||'Модель не вернула ответ';pending.textContent=answer;history=next.concat([{role:'assistant',content:answer}]);saveChat()}catch(e){pending.textContent='Ошибка: '+e.message;history=next;saveChat()}}
+function googleLogin(){document.getElementById('authLine').textContent='Google вход пока не подключён — требуется Firebase конфигурация'}
 renderHistory();
 </script>
 </body>
