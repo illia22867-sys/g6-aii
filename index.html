@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f4f6f8">
+<title>G6 AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;font-family:Inter,system-ui,Arial;background:radial-gradient(circle at 15% 0%,#fff,#eef1f4 70%);color:#17202b}
+.app{height:100%;max-width:850px;margin:auto;padding:14px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 3px 15px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.6px}
+.logo{width:39px;height:39px;border-radius:14px;background:linear-gradient(145deg,#fff,#dce3e9);display:grid;place-items:center;box-shadow:inset 1px 1px 3px #fff,4px 6px 16px #9aa8b533}
+button{border:0;font:inherit;cursor:pointer}.icon{width:42px;height:42px;border-radius:15px;background:#ffffffb8;backdrop-filter:blur(20px);font-size:20px;color:#263342}
+.status{font-size:12px;color:#788391;margin:0 3px 8px}
+.chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:12px 2px}
+.welcome{margin:auto;text-align:center;max-width:360px;padding:20px}.welcome h1{font-size:30px;letter-spacing:-1px;margin:0 0 9px}.welcome p{color:#7b8794;line-height:1.5}
+.msg{max-width:88%;padding:13px 16px;border-radius:20px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:linear-gradient(145deg,#fff,#e5eaf0);border:1px solid #fff;box-shadow:0 5px 16px #53627316}
+.ai{align-self:flex-start;background:#ffffffc9;border:1px solid #fff;backdrop-filter:blur(18px);box-shadow:0 5px 16px #53627312}
+.composer{display:flex;gap:9px;align-items:flex-end;padding:9px;border:1px solid #fff;background:#ffffffb8;backdrop-filter:blur(22px);border-radius:23px;box-shadow:0 10px 30px #65738620}
+textarea{flex:1;resize:none;border:0;outline:0;background:transparent;font:inherit;min-height:42px;max-height:120px;padding:10px;color:#17202b}
+.send{width:44px;height:44px;border-radius:16px;background:#172433;color:#fff;font-size:20px}
+.hint{text-align:center;font-size:11px;color:#929ba6;padding:9px 0 2px}
+.overlay{position:fixed;inset:0;background:#17202b55;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.panel{width:min(100%,520px);background:#f8fafb;border:1px solid #fff;border-radius:25px;padding:20px;box-shadow:0 15px 50px #17202b44}
+.panel h2{margin:0 0 12px}.panel p{font-size:13px;color:#687484;line-height:1.45}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid #dce2e8;background:#fff;font:inherit;outline:none}
+.save{width:100%;margin-top:12px;padding:14px;border-radius:14px;background:#172433;color:white;font-weight:650}
+.close{float:right;background:#e9edf1;border-radius:12px;width:34px;height:34px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">G6</div>G6 AI</div><button class="icon" onclick="openSettings()">⚙</button></header>
+<div class="status" id="status">Подключи OpenRouter в настройках</div>
+<main class="chat" id="chat"><div class="welcome" id="welcome"><h1>Привет! Я G6 AI</h1><p>Твой ИИ-помощник. Задавай вопросы, проси помочь с кодом или объяснить сложное.</p></div></main>
+<div class="composer"><textarea id="prompt" rows="1" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea><button class="send" onclick="send()">↑</button></div>
+<div class="hint">G6 AI может ошибаться. Бесплатные модели имеют лимиты.</div>
+</div>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSettings()"><section class="panel">
+<button class="close" onclick="closeSettings()">×</button><h2>Подключение ИИ</h2>
+<p>Вставь OpenRouter API-ключ. Ключ хранится локально на устройстве, но его можно извлечь из APK или браузерного хранилища. Не публикуй его.</p>
+<input id="key" type="password" placeholder="OpenRouter API key">
+<p>Модель: openrouter/free — маршрутизатор доступных бесплатных моделей.</p>
+<button class="save" onclick="saveKey()">Сохранить ключ</button>
+</section></div>
+<script>
+const chat=document.getElementById('chat'), box=document.getElementById('prompt');
+let history=[];
+function openSettings(){document.getElementById('key').value=localStorage.getItem('g6key')||'';document.getElementById('overlay').style.display='flex'}
+function closeSettings(){document.getElementById('overlay').style.display='none'}
+function saveKey(){const k=document.getElementById('key').value.trim();if(!k){alert('Вставь API-ключ');return}localStorage.setItem('g6key',k);document.getElementById('status').textContent='API-ключ сохранён на устройстве';closeSettings()}
+function add(t,c){document.getElementById('welcome')?.remove();const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+async function send(){
+ const q=box.value.trim();if(!q)return;
+ const key=localStorage.getItem('g6key');if(!key){openSettings();return}
+ box.value='';add(q,'user');const pending=add('Думаю…','ai');
+ const next=[...history,{role:'user',content:q}];
+ try{
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',messages:[{role:'system',content:'Ты G6 AI — полезный ИИ-помощник. Отвечай на языке пользователя.'},...next]})});
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error?.message||'Ошибка API '+r.status);
+  const answer=data.choices?.[0]?.message?.content||'Пустой ответ модели';
+  pending.textContent=answer;history=next.concat([{role:'assistant',content:answer}]);
+ }catch(e){pending.textContent='Ошибка: '+e.message;history.pop()}
+}
+</script>
+</body>
+</html>
