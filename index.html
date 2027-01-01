@@ -98,11 +98,11 @@ function addImage(t,url,c){const d=add(t,c),im=document.createElement('img');im.
 function isImageRequest(q){
  const text=String(q||'').toLowerCase();
  // Be tolerant of common typos such as сделац and of prompts with a few extra words.
- const action=/(созда\\w*|сгенер\\w*|нарис\\w*|изобраз\\w*|сдела[йц]\\w*|хочу|можешь|покажи|generate|create|draw|make)/i;
- const visual=/(фото\\w*|фотограф\\w*|картин\\w*|изображен\\w*|рисунок|аватар|обложк\\w*|picture|image|photo|illustration)/i;
- const subject=/(кот\\w*|кошк\\w*|собак\\w*|человек\\w*|машин\\w*|пейзаж\\w*|дом\\w*|цвет\\w*|персонаж\\w*|cat|dog|person|car|landscape)/i;
+ const action=/(созда\w*|сгенер\w*|нарис\w*|изобраз\w*|сдела[йц]\w*|хочу|можешь|покажи|generate|create|draw|make)/i;
+ const visual=/(фото\w*|фотограф\w*|картин\w*|изображен\w*|рисунок|аватар|обложк\w*|picture|image|photo|illustration)/i;
+ const subject=/(кот\w*|кошк\w*|собак\w*|человек\w*|машин\w*|пейзаж\w*|дом\w*|цвет\w*|персонаж\w*|cat|dog|person|car|landscape)/i;
  return (action.test(text)&&(visual.test(text)||subject.test(text))) ||
-        (/^(фото|фотограф|картин|изображение|рисунок|picture|image|photo)\\b/i.test(text));
+        (/^(фото|фотограф|картин|изображение|рисунок|picture|image|photo)\b/i.test(text));
 }
 function generationCard(){
  const d=document.createElement('div');d.className='msg ai generation';
