@@ -29,7 +29,7 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #dce2e8;backgr
 .save{width:100%;margin-top:12px;padding:14px;border-radius:14px;background:#172433;color:white;font-weight:650}
 .close{float:right;background:#e9edf1;border-radius:12px;width:34px;height:34px}
 
-.menu{font-size:22px}.header-actions{display:flex;gap:8px}.drawerShade{position:fixed;inset:0;background:#17202b66;z-index:20;display:none}.drawer{position:absolute;inset:0 auto 0 0;width:min(86vw,330px);background:#f8fafbf0;backdrop-filter:blur(28px);padding:18px;box-shadow:12px 0 40px #0002;display:flex;flex-direction:column;gap:12px}.drawerTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}.drawer button,.historyItem button{padding:12px;border-radius:14px;background:#ffffffc9;color:#263342;text-align:left}.historyList{overflow:auto;display:flex;flex-direction:column;gap:7px}.historyItem{display:flex;gap:6px}.historyItem button:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settingsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}.swatch{height:42px;border-radius:13px;border:2px solid #ffffffaa}.msg img{display:block;max-width:100%;border-radius:15px;margin-top:8px}.authLine{font-size:12px;color:#788391;margin:5px 2px 8px}
+.menu{font-size:22px}.header-actions{display:flex;gap:8px}.drawerShade{position:fixed;inset:0;background:#17202b66;z-index:20;display:none}.drawer{position:absolute;inset:0 auto 0 0;width:min(86vw,330px);background:#f8fafbf0;backdrop-filter:blur(28px);padding:18px;box-shadow:12px 0 40px #0002;display:flex;flex-direction:column;gap:12px}.drawerTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}.drawer button,.historyItem button{padding:12px;border-radius:14px;background:#ffffffc9;color:#263342;text-align:left}.historyList{overflow:auto;display:flex;flex-direction:column;gap:7px}.historyItem{display:flex;gap:6px}.historyItem button:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settingsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}.swatch{height:42px;border-radius:13px;border:2px solid #ffffffaa}.msg img{display:block;max-width:100%;border-radius:15px;margin-top:8px}.generation{min-width:230px;padding:14px 16px!important}.genhead{display:flex;align-items:center;gap:10px;font-weight:650}.genorb{width:24px;height:24px;border-radius:50%;background:conic-gradient(from 0deg,#7b8cff,#b7a4ff,#7b8cff);animation:spin 1.1s linear infinite;position:relative}.genorb:after{content:'';position:absolute;inset:4px;border-radius:50%;background:#fff}.genbar{height:5px;border-radius:9px;background:#e7eaf0;overflow:hidden;margin-top:12px}.genbar:after{content:'';display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#8a9cff,#c2a8ff);animation:progress 1.7s ease-in-out infinite}.genstep{font-size:12px;color:#7d8794;margin-top:8px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes progress{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}.authLine{font-size:12px;color:#788391;margin:5px 2px 8px}
 </style>
 </head>
 <body>
@@ -63,8 +63,67 @@ function loadChat(id){const c=chats.find(x=>x.id===id);if(!c)return;currentId=id
 function saveChat(){if(!history.length)return;if(!currentId){currentId=String(Date.now());chats.push({id:currentId,title:String(history.find(x=>x.role==='user')?.content||'Новый чат').slice(0,32),messages:history.slice()})}else{const c=chats.find(x=>x.id===currentId);if(c)c.messages=history.slice()}persist()}
 function add(t,c){document.getElementById('welcome')?.remove();const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 function addImage(t,url,c){const d=add(t,c),im=document.createElement('img');im.src=url;im.alt='Созданное изображение';d.appendChild(im);return d}
-async function generateImage(prompt,pending){pending.textContent='Создаю изображение через Cloudflare…';const worker=window.G6_CONFIG?.workerUrl;if(!worker)throw Error('Cloudflare Worker ещё не подключён');const r=await fetch(worker+'/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'image',prompt})});const d=await r.json();if(!r.ok)throw Error(d.error||'Cloudflare image error '+r.status);const url=d.image;if(!url)throw Error('Cloudflare не вернул изображение');pending.remove();addImage('Готово',url,'ai');history.push({role:'assistant',content:'Изображение по запросу: '+prompt,image:url});saveChat()}
-async function send(){const q=box.value.trim();if(!q)return;const key=window.G6_CONFIG?.apiKey,worker=window.G6_CONFIG?.workerUrl;if(!key&&!worker){document.getElementById('status').textContent='AI API не подключён';return}box.value='';add(q,'user');const next=[...history,{role:'user',content:q}],pending=add('Думаю…','ai');try{if(/(сделай|создай|сгенерируй|нарисуй|генерируй).{0,45}(фото|фотограф|картин|изображен)|^(фото|картинка|изображение)\\b/i.test(q)){await generateImage(q,pending);history=next.concat(history.slice(next.length));return}let answer='',route='';const turn=Number(localStorage.getItem('g6_ai_turn')||'0');const useCloudflare=turn%2===0;localStorage.setItem('g6_ai_turn',String(turn+1));if(useCloudflare&&worker){route='Cloudflare';const r=await fetch(worker+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q,messages:[{role:'system',content:'Ты G6 AI — полезный ИИ-помощник. Отвечай на языке пользователя.'},...next]})});const d=await r.json();if(!r.ok)throw Error(d.error||'Cloudflare chat error '+r.status);answer=d.answer||'Модель не вернула ответ'}else if(key){route='OpenRouter';const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',messages:[{role:'system',content:'Ты G6 AI — полезный ИИ-помощник. Отвечай на языке пользователя.'},...next]})});const d=await r.json();if(!r.ok)throw Error(d.error?.message||d.message||'Ошибка API '+r.status);const raw=d.choices?.[0]?.message?.content;answer=Array.isArray(raw)?raw.map(x=>x.text||'').join(''):raw||'Модель не вернула ответ'}else{const r=await fetch(worker+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q,messages:next})});const d=await r.json();if(!r.ok)throw Error(d.error||'Cloudflare chat error '+r.status);answer=d.answer||'Модель не вернула ответ';route='Cloudflare'}pending.textContent=answer;history=next.concat([{role:'assistant',content:answer}]);saveChat();document.getElementById('status').textContent='Последний ответ: '+route}catch(e){pending.textContent='Ошибка: '+e.message;history=next;saveChat()}}
+function isImageRequest(q){
+ return /(?:созда(?:й|йте|вай|ть)|сгенериру(?:й|йте|йся|йте)|нарису(?:й|йте|й)|изобрази|сделай|generate|create|draw|make).{0,100}(?:фото|фотограф\w*|картин\w*|изображен\w*|рисунок|аватар|обложк\w*|picture|image|photo|illustration)|(?:фото|фотограф\w*|картин\w*|изображен\w*|рисунок|аватар|обложк\w*|picture|image|photo|illustration).{0,100}(?:созда|сгенер|нарис|сделай|generate|create|draw)|^(?:нарисуй|создай изображение|сгенерируй изображение|generate an image|draw)\b/i.test(q);
+}
+function generationCard(){
+ const d=document.createElement('div');d.className='msg ai generation';
+ d.innerHTML='<div class="genhead"><span class="genorb"></span><span>Создаю изображение</span></div><div class="genbar"></div><div class="genstep">Подготавливаю запрос…</div>';
+ chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+ const steps=['Подготавливаю запрос…','Создаю изображение…','Почти готово…'];let i=0;
+ const timer=setInterval(()=>{i=Math.min(i+1,steps.length-1);const el=d.querySelector('.genstep');if(el)el.textContent=steps[i]},1800);
+ return {element:d,stop:()=>clearInterval(timer)};
+}
+async function generateImage(prompt){
+ const worker=window.G6_CONFIG?.workerUrl;
+ if(!worker)throw Error('Cloudflare Worker ещё не подключён');
+ const r=await fetch(worker+'/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'image',prompt})});
+ const d=await r.json();
+ if(!r.ok)throw Error(d.error||'Cloudflare image error '+r.status);
+ const url=d.image;
+ if(!url)throw Error('Cloudflare не вернул изображение');
+ return url;
+}
+async function send(){
+ const q=box.value.trim();if(!q)return;
+ const key=window.G6_CONFIG?.apiKey,worker=window.G6_CONFIG?.workerUrl;
+ if(!key&&!worker){document.getElementById('status').textContent='AI API не подключён';return}
+ box.value='';add(q,'user');
+ const next=[...history,{role:'user',content:q}];
+ if(isImageRequest(q)){
+  const card=generationCard();
+  try{
+   const url=await generateImage(q);
+   card.stop();card.element.remove();
+   addImage('Готово',url,'ai');
+   history=next.concat([{role:'assistant',content:'Изображение создано по запросу: '+q,image:url}]);
+   saveChat();
+  }catch(e){card.stop();card.element.textContent='Не удалось создать изображение: '+e.message;history=next;saveChat()}
+  return;
+ }
+ const pending=add('Думаю…','ai');
+ const system='Ты G6 AI — единый мультимодальный ИИ-помощник. Ты умеешь отвечать на вопросы, писать и анализировать текст, помогать с кодом, а также создавать изображения через встроенный генератор. Если пользователь просит создать, нарисовать или сгенерировать изображение — не утверждай, что ты текстовая модель и не умеешь этого. Интерфейс сам запускает генератор изображений для таких запросов. Если запрос неоднозначен, задай короткий уточняющий вопрос. Отвечай на языке пользователя. Учитывай всю предыдущую переписку и не противоречь результатам другого провайдера.';
+ try{
+  let answer='',route='';
+  const turn=Number(localStorage.getItem('g6_ai_turn')||'0'),useCloudflare=turn%2===0;
+  localStorage.setItem('g6_ai_turn',String(turn+1));
+  const callCloudflare=async()=>{
+   const r=await fetch(worker+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:q,messages:[{role:'system',content:system},...next]})});
+   const d=await r.json();if(!r.ok)throw Error(d.error||'Cloudflare chat error '+r.status);
+   return d.answer||'Модель не вернула ответ';
+  };
+  const callOpenRouter=async()=>{
+   const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/free',messages:[{role:'system',content:system},...next]})});
+   const d=await r.json();if(!r.ok)throw Error(d.error?.message||d.message||'Ошибка API '+r.status);
+   const raw=d.choices?.[0]?.message?.content;return Array.isArray(raw)?raw.map(x=>x.text||'').join(''):raw||'Модель не вернула ответ';
+  };
+  if(useCloudflare&&worker){try{answer=await callCloudflare();route='Cloudflare'}catch(first){if(key){answer=await callOpenRouter();route='OpenRouter · резерв'}else throw first}}
+  else if(key){try{answer=await callOpenRouter();route='OpenRouter'}catch(first){if(worker){answer=await callCloudflare();route='Cloudflare · резерв'}else throw first}}
+  else{answer=await callCloudflare();route='Cloudflare'}
+  pending.textContent=answer;history=next.concat([{role:'assistant',content:answer}]);saveChat();
+  document.getElementById('status').textContent='Последний ответ: '+route;
+ }catch(e){pending.textContent='Ошибка: '+e.message;history=next;saveChat()}
+}
 let g6SignedIn=false;
 function googleLogin(){
  if(window.G6Native&&window.G6Native.signInGoogle){window.G6Native.signInGoogle();return}
