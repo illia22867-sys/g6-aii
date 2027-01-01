@@ -14,8 +14,22 @@ export default {
       if (!prompt) return Response.json({ error: "Prompt is empty" }, { status: 400, headers: cors });
 
       if (body.type === "image") {
+        // Translate and clarify the user's request before sending it to FLUX.
+        // Keep the requested subject and attributes; do not invent a different scene.
+        const promptResult = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+          messages: [
+            {
+              role: "system",
+              content: "You convert user image requests into precise English prompts for an image generator. Preserve the exact requested main subject, color, number, and action. Never replace the subject. Do not add unrelated objects, streets, buildings, landscapes, people, or scenery unless the user asks for them. For a request for a gray cat, explicitly say one gray cat is the main subject. Describe a photorealistic image when the user asks for a photo. Output only the final image prompt in English, no commentary."
+            },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 180
+        });
+        const enhancedPrompt = String(promptResult.response || promptResult.result?.response || "").trim();
+        if (!enhancedPrompt) throw new Error("Не удалось подготовить запрос для генератора изображений");
         const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-          prompt,
+          prompt: enhancedPrompt,
           steps: 4
         });
         if (!result || typeof result.image !== "string" || !result.image.length) {
