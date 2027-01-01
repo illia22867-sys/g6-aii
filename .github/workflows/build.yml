@@ -169,11 +169,11 @@ jobs:
               icon.save(f"{folder}/ic_launcher_round.png")
           PY
 
-      - name: Show Android signing fingerprints for Google OAuth setup
-        run: gradle --no-daemon :app:signingReport
-
       - name: Build APK
         run: gradle --no-daemon assembleDebug
+
+      - name: Show Android signing fingerprints for Google OAuth setup
+        run: gradle --no-daemon :app:signingReport
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
