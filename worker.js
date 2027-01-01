@@ -22,7 +22,7 @@ export default {
           throw new Error("Cloudflare FLUX вернул пустое изображение");
         }
         // Official Workers AI format for FLUX.1 schnell.
-        const dataURI = "data:image/jpeg;charset=utf-8;base64," + result.image;
+        const dataURI = "data:image/jpeg;base64," + result.image;
         return Response.json({ dataURI, image: dataURI }, { headers: cors });
       }
 
