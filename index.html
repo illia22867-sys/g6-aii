@@ -29,7 +29,7 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #dce2e8;backgr
 .save{width:100%;margin-top:12px;padding:14px;border-radius:14px;background:#172433;color:white;font-weight:650}
 .close{float:right;background:#e9edf1;border-radius:12px;width:34px;height:34px}
 
-.menu{font-size:22px}.header-actions{display:flex;gap:8px}.drawerShade{position:fixed;inset:0;background:#17202b66;z-index:20;display:none}.drawer{position:absolute;inset:0 auto 0 0;width:min(86vw,330px);background:#f8fafbf0;backdrop-filter:blur(28px);padding:18px;box-shadow:12px 0 40px #0002;display:flex;flex-direction:column;gap:12px}.drawerTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}.drawer button,.historyItem button{padding:12px;border-radius:14px;background:#ffffffc9;color:#263342;text-align:left}.historyList{overflow:auto;display:flex;flex-direction:column;gap:7px}.historyItem{display:flex;gap:6px}.historyItem button:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settingsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}.swatch{height:42px;border-radius:13px;border:2px solid #ffffffaa}.msg img{display:block;max-width:100%;border-radius:15px;margin-top:8px}.generation{min-width:230px;padding:14px 16px!important}.genhead{display:flex;align-items:center;gap:10px;font-weight:650}.genorb{width:24px;height:24px;border-radius:50%;background:conic-gradient(from 0deg,#7b8cff,#b7a4ff,#7b8cff);animation:spin 1.1s linear infinite;position:relative}.genorb:after{content:'';position:absolute;inset:4px;border-radius:50%;background:#fff}.genbar{height:5px;border-radius:9px;background:#e7eaf0;overflow:hidden;margin-top:12px}.genbar:after{content:'';display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#8a9cff,#c2a8ff);animation:progress 1.7s ease-in-out infinite}.genstep{font-size:12px;color:#7d8794;margin-top:8px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes progress{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}.authLine{font-size:12px;color:#788391;margin:5px 2px 8px}
+.menu{font-size:22px}.header-actions{display:flex;gap:8px}.drawerShade{position:fixed;inset:0;background:#17202b66;z-index:20;display:none}.drawer{position:absolute;inset:0 auto 0 0;width:min(86vw,330px);background:#f8fafbf0;backdrop-filter:blur(28px);padding:18px;box-shadow:12px 0 40px #0002;display:flex;flex-direction:column;gap:12px}.drawerTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}.drawer button,.historyItem button{padding:12px;border-radius:14px;background:#ffffffc9;color:#263342;text-align:left}.historyList{overflow:auto;display:flex;flex-direction:column;gap:7px}.historyItem{display:flex;gap:6px}.historyItem button:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.settingsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}.swatch{height:42px;border-radius:13px;border:2px solid #ffffffaa}.msg img{display:block;max-width:100%;border-radius:15px;margin-top:8px}.generation{min-width:230px;padding:14px 16px!important}.genhead{display:flex;align-items:center;gap:10px;font-weight:650}.genorb{width:24px;height:24px;border-radius:50%;background:conic-gradient(from 0deg,#7b8cff,#b7a4ff,#7b8cff);animation:spin 1.1s linear infinite;position:relative}.genorb:after{content:'';position:absolute;inset:4px;border-radius:50%;background:#fff}.genbar{height:5px;border-radius:9px;background:#e7eaf0;overflow:hidden;margin-top:12px}.genbar:after{content:'';display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#8a9cff,#c2a8ff);animation:progress 1.7s ease-in-out infinite}.genstep{font-size:12px;color:#7d8794;margin-top:8px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes progress{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}.authLine{font-size:12px;color:#788391;margin:5px 2px 8px}.codeWrap{position:relative;margin:10px 0;border-radius:14px;overflow:hidden;background:#172433;color:#f4f7fb;border:1px solid #334155}.codeLang{padding:7px 11px;background:#253447;color:#c7d2df;font-size:11px}.codeWrap pre{margin:0;padding:13px;overflow-x:auto;white-space:pre;max-width:100%;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.codeCopy{display:block;margin:0 10px 10px auto;padding:7px 11px;border-radius:9px;background:#e8edf4;color:#172433;font-size:12px;font-weight:650}.msgText{white-space:pre-wrap;overflow-wrap:anywhere}.msg{ -webkit-touch-callout:none;user-select:text}.codeWrap code{user-select:text}
 </style>
 </head>
 <body>
@@ -61,7 +61,39 @@ function renderHistory(){const list=document.getElementById('historyList');list.
 function newChat(){currentId=null;history=[];chat.innerHTML='<div class="welcome" id="welcome"><h1>Привет! Я G6 AI</h1><p>Твой ИИ-помощник. Задавай вопросы или попроси создать изображение.</p></div>';box.focus()}
 function loadChat(id){const c=chats.find(x=>x.id===id);if(!c)return;currentId=id;history=c.messages.slice();chat.innerHTML='';history.forEach(m=>m.image?addImage(m.content,m.image,m.role==='user'?'user':'ai'):add(m.content,m.role==='user'?'user':'ai'))}
 function saveChat(){if(!history.length)return;if(!currentId){currentId=String(Date.now());chats.push({id:currentId,title:String(history.find(x=>x.role==='user')?.content||'Новый чат').slice(0,32),messages:history.slice()})}else{const c=chats.find(x=>x.id===currentId);if(c)c.messages=history.slice()}persist()}
-function add(t,c){document.getElementById('welcome')?.remove();const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function copyTextFull(value,button){
+ const text=String(value||'');
+ const done=()=>{if(button){const before=button.textContent;button.textContent='Скопировано';setTimeout(()=>button.textContent=before,1300)}else{showCopyToast()}};
+ const fallback=()=>{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{document.execCommand('copy');done()}catch(e){showCopyToast('Не удалось скопировать')}area.remove()};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(fallback)}else fallback();
+}
+function showCopyToast(message='Сообщение скопировано'){
+ let toast=document.getElementById('copyToast');if(!toast){toast=document.createElement('div');toast.id='copyToast';toast.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#172433;color:white;padding:10px 16px;border-radius:14px;font-size:13px;z-index:50;box-shadow:0 5px 20px #0003';document.body.appendChild(toast)}
+ toast.textContent=message;toast.style.display='block';clearTimeout(window.g6ToastTimer);window.g6ToastTimer=setTimeout(()=>toast.style.display='none',1400);
+}
+function bindLongCopy(el,getText){
+ let timer=null,fired=false,startX=0,startY=0;
+ const cancel=()=>{clearTimeout(timer);timer=null};
+ el.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;fired=false;startX=e.touches[0].clientX;startY=e.touches[0].clientY;timer=setTimeout(()=>{fired=true;copyTextFull(getText())},550)},{passive:true});
+ el.addEventListener('touchmove',e=>{if(!timer||!e.touches.length)return;const t=e.touches[0];if(Math.abs(t.clientX-startX)>12||Math.abs(t.clientY-startY)>12)cancel()},{passive:true});
+ el.addEventListener('touchend',cancel,{passive:true});el.addEventListener('touchcancel',cancel,{passive:true});
+ el.addEventListener('contextmenu',e=>{e.preventDefault();copyTextFull(getText())});
+}
+function renderAssistant(el,text){
+ const parts=String(text).split(/```/);
+ for(let i=0;i<parts.length;i++){
+  if(i%2===1){
+   let raw=parts[i],first=raw.indexOf('\\n'),lang=first>=0?raw.slice(0,first).trim():'',code=first>=0?raw.slice(first+1):raw;
+   const wrap=document.createElement('div');wrap.className='codeWrap';
+   if(lang){const label=document.createElement('div');label.className='codeLang';label.textContent=lang;wrap.appendChild(label)}
+   const pre=document.createElement('pre'),node=document.createElement('code');node.textContent=code.replace(/\\n$/,'');pre.appendChild(node);wrap.appendChild(pre);
+   const copy=document.createElement('button');copy.className='codeCopy';copy.textContent='Копировать код';copy.addEventListener('click',e=>{e.stopPropagation();copyTextFull(node.textContent,copy)});wrap.appendChild(copy);el.appendChild(wrap);
+  }else if(parts[i]){
+   const p=document.createElement('div');p.className='msgText';p.textContent=parts[i];el.appendChild(p);
+  }
+ }
+}
+function add(t,c){document.getElementById('welcome')?.remove();const d=document.createElement('div');d.className='msg '+c;if(c==='ai')renderAssistant(d,t);else d.textContent=t;chat.appendChild(d);bindLongCopy(d,()=>t);chat.scrollTop=chat.scrollHeight;return d}
 function addImage(t,url,c){const d=add(t,c),im=document.createElement('img');im.src=url;im.alt='Созданное изображение';d.appendChild(im);return d}
 function isImageRequest(q){
  return /(?:созда(?:й|йте|вай|ть)|сгенериру(?:й|йте|йся|йте)|нарису(?:й|йте|й)|изобрази|сделай|generate|create|draw|make).{0,100}(?:фото|фотограф\w*|картин\w*|изображен\w*|рисунок|аватар|обложк\w*|picture|image|photo|illustration)|(?:фото|фотограф\w*|картин\w*|изображен\w*|рисунок|аватар|обложк\w*|picture|image|photo|illustration).{0,100}(?:созда|сгенер|нарис|сделай|generate|create|draw)|^(?:нарисуй|создай изображение|сгенерируй изображение|generate an image|draw)\b/i.test(q);
