@@ -22,7 +22,7 @@ export default {
         // Keep that base64 string intact instead of passing it to Uint8Array.
         let image;
         if (typeof result?.image === "string") {
-          image = "data:image/png;base64," + result.image;
+          image = "data:image/jpeg;charset=utf-8;base64," + result.image;
         } else {
           const bytes = result instanceof ArrayBuffer
             ? new Uint8Array(result)
@@ -33,7 +33,7 @@ export default {
           for (let i = 0; i < bytes.length; i += 0x8000) {
             binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
           }
-          image = "data:image/png;base64," + btoa(binary);
+          image = "data:image/jpeg;charset=utf-8;base64," + btoa(binary);
         }
         return Response.json({ image }, { headers: cors });
       }
