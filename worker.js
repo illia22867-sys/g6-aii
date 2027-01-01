@@ -18,12 +18,24 @@ export default {
           prompt,
           steps: 4
         });
-        const bytes = result instanceof ArrayBuffer ? new Uint8Array(result) : new Uint8Array(result.image || result);
-        let binary = "";
-        for (let i = 0; i < bytes.length; i += 0x8000) {
-          binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        // Workers AI FLUX usually returns { image: "<base64>" }.
+        // Keep that base64 string intact instead of passing it to Uint8Array.
+        let image;
+        if (typeof result?.image === "string") {
+          image = "data:image/png;base64," + result.image;
+        } else {
+          const bytes = result instanceof ArrayBuffer
+            ? new Uint8Array(result)
+            : result?.image instanceof Uint8Array
+              ? result.image
+              : new Uint8Array(result);
+          let binary = "";
+          for (let i = 0; i < bytes.length; i += 0x8000) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+          }
+          image = "data:image/png;base64," + btoa(binary);
         }
-        return Response.json({ image: "data:image/jpeg;base64," + btoa(binary) }, { headers: cors });
+        return Response.json({ image }, { headers: cors });
       }
 
       const messages = Array.isArray(body.messages) ? body.messages : [{ role: "user", content: prompt }];
