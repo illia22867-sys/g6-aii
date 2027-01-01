@@ -18,24 +18,12 @@ export default {
           prompt,
           steps: 4
         });
-        // Workers AI FLUX usually returns { image: "<base64>" }.
-        // Keep that base64 string intact instead of passing it to Uint8Array.
-        let image;
-        if (typeof result?.image === "string") {
-          image = "data:image/jpeg;charset=utf-8;base64," + result.image;
-        } else {
-          const bytes = result instanceof ArrayBuffer
-            ? new Uint8Array(result)
-            : result?.image instanceof Uint8Array
-              ? result.image
-              : new Uint8Array(result);
-          let binary = "";
-          for (let i = 0; i < bytes.length; i += 0x8000) {
-            binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-          }
-          image = "data:image/jpeg;charset=utf-8;base64," + btoa(binary);
+        if (!result || typeof result.image !== "string" || !result.image.length) {
+          throw new Error("Cloudflare FLUX вернул пустое изображение");
         }
-        return Response.json({ image }, { headers: cors });
+        // Official Workers AI format for FLUX.1 schnell.
+        const dataURI = "data:image/jpeg;charset=utf-8;base64," + result.image;
+        return Response.json({ dataURI, image: dataURI }, { headers: cors });
       }
 
       const messages = Array.isArray(body.messages) ? body.messages : [{ role: "user", content: prompt }];
