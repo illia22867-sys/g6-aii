@@ -112,8 +112,8 @@ async function generateImage(prompt){
  const r=await fetch(worker+'/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'image',prompt})});
  const d=await r.json();
  if(!r.ok)throw Error(d.error||'Cloudflare image error '+r.status);
- const url=d.image;
- if(!url)throw Error('Cloudflare не вернул изображение');
+ const url=d.dataURI||d.image;
+ if(typeof url!=='string'||!url.startsWith('data:image/'))throw Error('Cloudflare не вернул изображение в формате data URI');
  return url;
 }
 async function send(){
@@ -127,7 +127,9 @@ async function send(){
   try{
    const url=await generateImage(q);
    card.stop();card.element.remove();
-   addImage('Готово',url,'ai');
+   const imageMessage=addImage('Готово',url,'ai');
+   const rendered=imageMessage.querySelector('img');
+   await new Promise((resolve,reject)=>{if(rendered.complete&&rendered.naturalWidth>0)return resolve();rendered.onload=()=>resolve();rendered.onerror=()=>reject(new Error('Изображение пришло, но телефон не смог его открыть'));});
    history=next.concat([{role:'assistant',content:'Изображение создано по запросу: '+q,image:url}]);
    saveChat();
   }catch(e){card.stop();card.element.textContent='Не удалось создать изображение: '+e.message;history=next;saveChat()}
