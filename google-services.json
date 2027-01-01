@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1001274995315",
+    "project_id": "g6-aii",
+    "storage_bucket": "g6-aii.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1001274995315:android:06b30a433ae0e651eaf006",
+        "android_client_info": {
+          "package_name": "com.g6studio.g6ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMPe5P6hpKFU-fntkoQgcKmv2Sx2DqHWg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
